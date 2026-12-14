@@ -2,6 +2,12 @@ DYNAMIC PORTFOLIO WEBSITE
 ITEC 311 | Web Systems and Technologies 2 | Final Project
 Jake Roi B. Eloreta | BSIT-3A | Camarines Sur Polytechnic Colleges
 
+LIVE DEPLOYMENT (VERCEL + RAILWAY MYSQL)
+----------------------------------------
+Portfolio URL   https://dynamic-portfolio-website-mu.vercel.app/
+Admin login     https://dynamic-portfolio-website-mu.vercel.app/admin/login.php
+GitHub repo     https://github.com/veirubyte/dynamic-portfolio-website
+
 ADMINISTRATOR LOGIN
 -------------------
 Username    admin

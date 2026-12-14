@@ -6,6 +6,12 @@ Jake Roi B. Eloreta · BSIT-3A · Camarines Sur Polytechnic Colleges
 
 Mayon Portfolio pairs a public portfolio with a PHP administration dashboard. The owner can update the profile, skills, projects and experience in MySQL or MariaDB. Each public page reads the saved records when it loads.
 
+## Live deployment
+
+- **Portfolio:** https://dynamic-portfolio-website-mu.vercel.app/
+- **Administrator login:** https://dynamic-portfolio-website-mu.vercel.app/admin/login.php
+- **Infrastructure:** PHP 8.2 Apache container (`Dockerfile.vercel`) on Vercel connected to Railway MySQL (`portfolio_db`, with database-backed sessions and uploads)
+
 ## Run the classroom demo
 
 1. Install XAMPP with PHP 8.2 and MariaDB at `C:\xampp`. Extract the project to a writable folder outside `htdocs`.
