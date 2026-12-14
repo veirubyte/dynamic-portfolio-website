@@ -1,0 +1,28 @@
+.account-page {
+    min-height:100svh; padding:0 5% 48px;
+    background:radial-gradient(ellipse 80% 600px at 40% 0,#1b2c43,transparent),var(--bg);
+}
+header,main { max-width:960px; margin:auto }
+header,.account-heading,.account-badge { display:flex; align-items:center; gap:16px }
+header { padding:22px 0; border-bottom:1px solid var(--line); flex-wrap:wrap }
+.brand { margin-right:auto }
+header .quiet { font-size:.86rem; color:var(--secondary); padding-block:10px }
+.account-heading { margin:clamp(32px,6vh,70px) 0 28px; justify-content:space-between; flex-wrap:wrap }
+h1 { margin-bottom:12px }
+.account-heading a { font-size:.86rem }
+.account-badge { max-width:100%; overflow-wrap:anywhere }
+.account-badge span { flex:none; width:54px; height:54px; border-radius:50%; background:var(--gold); color:var(--bg); font:2rem/1 var(--serif); display:grid; place-items:center }
+.account-badge small { display:block }
+.settings { display:grid; grid-template-columns:1fr 1fr; gap:24px }
+.settings form { min-width:0; display:grid; align-content:start; gap:16px; background:#111d2ce6; border:1px solid var(--line); border-radius:20px; padding:clamp(22px,3vw,36px) }
+.settings h2 { margin:0; color:var(--gold); font-size:2.2rem }
+.settings p { margin:-8px 0 6px; font-size:.87rem }
+.settings button { margin-top:8px; min-height:46px; font-size:.92rem }
+@media(max-width:740px){
+    .settings { grid-template-columns:minmax(0,1fr) }
+    header { gap:10px }
+    .brand { font-size:1.25rem; gap:8px }
+    .mark { width:34px }
+    .account-heading { align-items:start; flex-direction:column; margin:24px 0 }
+    .account-badge span { width:40px; height:40px; font-size:1.5rem }
+}

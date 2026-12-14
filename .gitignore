@@ -1,0 +1,26 @@
+# Runtime secrets & OAuth keys (never commit)
+credentials*.php
+**/credentials*.php
+google-oauth.json
+**/google-oauth.json
+.env
+.env.*
+
+# Local runtime DB, sessions, logs & scratch work
+work/running/
+work/node_modules/
+work/edge-*/
+work/launch-test/
+work/mariadb/
+work/unpacked/
+*.log
+*.err
+
+# User uploads (keep folder tracked via .gitkeep)
+outputs/portfolio/assets/uploads/*
+!outputs/portfolio/assets/uploads/.gitkeep
+
+# Packaged archive & IDE/OS clutter
+outputs/*.zip
+.DS_Store
+Thumbs.db

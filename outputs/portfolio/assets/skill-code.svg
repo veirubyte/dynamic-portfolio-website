@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460">
+  <defs>
+    <linearGradient id="surface" x2=".9" y2="1">
+      <stop stop-color="#253952"/><stop offset=".6" stop-color="#101b2a"/><stop offset="1" stop-color="#0b1324"/>
+    </linearGradient>
+    <linearGradient id="edge"><stop stop-color="#97c4ff" stop-opacity=".15"/><stop offset="1" stop-color="#97c4ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#surface)" d="M0 0h600v460H0z"/>
+  <g transform="translate(20 47)" font-family="Consolas,monospace" font-size="27" fill="#d4e1ef">
+    <rect x="-60" y="82" width="730" height="45" fill="url(#edge)"/>
+    <path stroke="#8199b8" opacity=".28" d="M54 0v400M109 85v240"/>
+    <g fill="#8193aa" font-size="21"><text y="64">01</text><text y="111">02</text><text y="158">03</text><text y="205">04</text><text y="252">05</text><text y="299">06</text><text y="346">07</text></g>
+    <text x="78" y="64"><tspan fill="#e5acdd">function</tspan> <tspan fill="#f4d29b">setFlipped</tspan>(<tspan fill="#99cdfb">next</tspan>) {</text>
+    <text x="136" y="111">flipped <tspan fill="#edb7db">=</tspan> next;</text>
+    <text x="136" y="158">card.<tspan fill="#9ccdf8">classList</tspan>.<tspan fill="#f4d29b">toggle</tspan>(</text>
+    <text x="180" y="205"><tspan fill="#95dfca">'is-flipped'</tspan>, flipped</text>
+    <text x="136" y="252">);</text>
+    <text x="136" y="299">front.<tspan fill="#f4d29b">setAttribute</tspan>(</text>
+    <text x="180" y="346"><tspan fill="#95dfca">'aria-hidden'</tspan>, String(flipped)</text>
+  </g>
+</svg>

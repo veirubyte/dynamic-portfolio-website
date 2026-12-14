@@ -1,0 +1,206 @@
+/* The static layout is one screen tall, even when scripts are unavailable. */
+.track { height: var(--screen) }
+@media (prefers-reduced-motion: no-preference) {
+    .animated .track { height: calc(var(--screen) + 170vh); height: calc(var(--screen) + 170svh) }
+}
+.stage {
+    position: sticky;
+    top: 0;
+    height: var(--screen);
+    isolation: isolate;
+    overflow: hidden;
+    background: #233448;
+}
+.scene, .distance, .distance > *, .grade, .grain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+.distance { transform-origin: 50% 40%; transform: scale(1.01) }
+.city {
+    object-fit: cover;
+    object-position: 50% 38%;
+    filter: saturate(.91) contrast(1.04) brightness(.98);
+}
+.subject {
+    position: absolute;
+    left: 50%;
+    bottom: -22%;
+    height: 75%;
+    transform: translateX(-50%);
+    transform-origin: 50% 78%;
+    filter: brightness(.66) saturate(.74) contrast(1.07);
+}
+.roof {
+    --inset: min(0px, calc(18vw - var(--screen) * .31));
+    position: absolute;
+    top: -1%;
+    height: 103%;
+    width: auto;
+    filter: brightness(.83) contrast(1.03) saturate(.74) blur(var(--blur, 0px));
+}
+.left { left: var(--inset); transform-origin: left center }
+.right {
+    right: min(calc(var(--inset) - 3.2vw), calc(20vw - var(--screen) * .42));
+    transform-origin: right center;
+}
+.grade {
+    background:
+        linear-gradient(to top, var(--night) 0%, rgba(6,11,20,.72) 5%, rgba(10,17,30,.16) 21%, transparent 36%),
+        radial-gradient(ellipse at 50% 48%, transparent 36%, rgba(6,14,26,.22) 78%, rgba(4,10,19,.48)),
+        linear-gradient(180deg, rgba(8,17,34,.34), rgba(32,52,79,.06) 46%, rgba(8,18,33,.09));
+}
+.grain {
+    opacity: .045;
+    mix-blend-mode: overlay;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23g)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+.intro {
+    --reveal: 0;
+    opacity: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: max(calc(var(--nav-end) + 110px), 33%);
+    transform: translate3d(0, -50%, 0);
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 1.3vh, 15px);
+    padding: 0 5vw;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
+}
+.intro-glow {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: min(92vw, 980px);
+    height: clamp(210px, 34vh, 360px);
+    transform: translate(-50%, -50%) scale(.92);
+    opacity: 0;
+    background: radial-gradient(ellipse 56% 52% at 50% 50%, rgba(7,13,24,.56), rgba(9,16,29,.22) 52%, transparent 78%);
+    pointer-events: none;
+    transition: opacity .95s ease, transform 1.05s cubic-bezier(.22, 1, .36, 1);
+}
+.intro .ornament,
+.intro .intro-kicker,
+.intro h1,
+.intro .intro-rule {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.97);
+    filter: blur(6px);
+    transition:
+        opacity .8s cubic-bezier(.22, 1, .36, 1),
+        transform .92s cubic-bezier(.22, 1, .36, 1),
+        filter .82s cubic-bezier(.22, 1, .36, 1);
+}
+.intro.is-visible .intro-glow { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+.intro.is-visible :is(.ornament, .intro-kicker, h1, .intro-rule) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+}
+.intro.is-visible .ornament { transition-delay: .04s }
+.intro.is-visible .intro-kicker { transition-delay: .14s }
+.intro.is-visible h1 { transition-delay: .22s }
+.intro.is-visible .intro-rule { transition-delay: .34s }
+@media (prefers-reduced-motion: reduce) {
+    .roof { display: none }
+    .intro { --reveal: 1; opacity: 1; transform: translate3d(0, -50%, 0); transition: none }
+    .intro-glow,
+    .intro .ornament,
+    .intro .intro-kicker,
+    .intro h1,
+    .intro .intro-rule { opacity: 1; filter: none; transform: none; transition: none }
+}
+.ornament, .intro-rule { display: flex; align-items: center; gap: 14px; color: var(--gold) }
+.ornament::before, .ornament::after, .intro-rule::before, .intro-rule::after {
+    content: "";
+    width: clamp(46px, 7.2vw, 130px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, currentColor);
+    opacity: .72;
+}
+.ornament::after, .intro-rule::after { transform: rotate(180deg) }
+.ornament svg { height: clamp(15px, 2.5vh, 28px); width: auto; fill: currentColor }
+.intro-rule { margin-top: clamp(2px, .6vh, 8px) }
+.intro-rule::before, .intro-rule::after { width: clamp(64px, 10vw, 175px); opacity: .52 }
+.intro-rule svg { width: 10px; height: 10px; fill: currentColor; opacity: .88 }
+.intro-kicker {
+    font-size: clamp(.62rem, .86vw, .78rem);
+    font-weight: 500;
+    letter-spacing: .38em;
+    padding-left: .38em;
+    text-transform: uppercase;
+    color: rgba(231, 205, 164, .92);
+    text-shadow: 0 2px 14px rgba(4,9,18,.65);
+}
+
+h1 {
+    font-size: clamp(2.85rem, 6.2vw, 5.75rem);
+    line-height: 1.02;
+    letter-spacing: -.032em;
+    text-wrap: balance;
+    color: #f8f3ea;
+    filter: drop-shadow(0 8px 28px rgba(4,9,18,.68)) drop-shadow(0 2px 6px rgba(4,9,18,.48));
+}
+h1 em {
+    display: inline-block;
+    font-weight: inherit;
+    padding: 0 .12em 0 .04em;
+    margin-right: -.08em;
+    background: linear-gradient(115deg, #f3dec0 0%, #e7cda4 26%, #fff8eb 50%, #deba80 74%, #f4dfc0 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gold-sheen 9s ease-in-out infinite alternate;
+}
+@keyframes gold-sheen { from { background-position: 0% 50% } to { background-position: 100% 50% } }
+.cue {
+    position: absolute;
+    bottom: max(3.2%, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: clamp(7px, 1.35vh, 16px);
+    font-size: clamp(.625rem, .75vw, .8125rem);
+    font-weight: 500;
+    letter-spacing: .24em;
+    padding-left: .24em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--paper);
+}
+.cue svg { height: clamp(24px, 4.3vh, 48px); width: auto; color: var(--gold) }
+
+@media (max-aspect-ratio: 1/1) {
+    .intro { top: max(calc(var(--nav-end) + 104px), 31%); gap: 1.1vh }
+    .intro-kicker { font-size: .62rem; letter-spacing: .3em; padding-left: .3em }
+    h1 { max-width: 6.4em; font-size: clamp(2.25rem, 11vw, 4rem); line-height: .98 }
+    .subject { height: min(75%, 124vw); bottom: max(-22%, -26vw) }
+    .roof { width: min(95vw, var(--screen) * .78); --inset: -15vw }
+    .right { top: -14%; height: 116%; right: -25vw; width: min(98vw, var(--screen) * .87) }
+}
+@media (max-aspect-ratio: 2/3) {
+    .left { top: -9%; height: 111%; left: -16vw }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+    .intro { top: max(calc(var(--nav-end) + 34px), 32%) }
+    .ornament, .intro-kicker, .intro-rule { display: none }
+    h1 { max-width: none; font-size: clamp(1.9rem, 7.2vh, 2.75rem) }
+    .cue { font-size: .5625rem; gap: 4px }
+    .cue svg { height: 20px }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+    .intro { top: max(calc(var(--nav-end) + 74px), 29%); gap: 6px }
+    .ornament, .intro-rule { display: none }
+    h1 { font-size: clamp(2rem, 9.5vw, 3.2rem) }
+}
