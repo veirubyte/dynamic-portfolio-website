@@ -17,11 +17,13 @@ function googleConfigured(): bool {
 function googleRedirectUri(): string {
     $custom = appConfig('google_redirect_uri');
     if ($custom !== '') return $custom;
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     $scheme = $https ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? '127.0.0.1:18579';
+    $rawHost = (string)($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '127.0.0.1:18579');
+    $host = trim(explode(',', $rawHost)[0]);
     $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/admin/google_login.php')), '/');
-    return $scheme.'://'.$host.$dir.'/google_callback.php';
+    return "{$scheme}://{$host}{$dir}/google_callback.php";
 }
 
 function otpCooldownRemaining(string $purpose, string $email): int {

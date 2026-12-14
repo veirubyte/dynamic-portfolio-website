@@ -13,7 +13,7 @@ function normalizeAssetInput(string $value, string $type, string $label): ?strin
     return $value;
 }
 
-function storeSingleExtraImage(int $index): ?string {
+function storeSingleExtraImage(int $index, array &$written): ?string {
     $files = $_FILES['extra_file'] ?? null;
     if (!$files || ($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
     $err = $files['error'][$index] ?? UPLOAD_ERR_NO_FILE;
@@ -21,19 +21,15 @@ function storeSingleExtraImage(int $index): ?string {
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) {
         throw new DomainException('Screenshot upload failed. Check file size and try again.');
     }
-    if (filesize($tmp) > UPLOAD_LIMIT) throw new DomainException('Screenshot exceeds the 12 MB limit.');
+    $limitMb = UPLOAD_LIMIT / 1048576;
+    if (filesize($tmp) > UPLOAD_LIMIT) throw new DomainException("Screenshot exceeds the {$limitMb} MB limit.");
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
     $size = @getimagesize($tmp);
     if (!$size || !isset(IMAGE_TYPES[$mime]) || $size['mime'] !== $mime || $size[0] * $size[1] > 40000000) {
         throw new DomainException('Additional screenshots must be JPG, PNG, WebP, or GIF under 40 MP.');
     }
     $rel = 'assets/uploads/'.bin2hex(random_bytes(16)).'.'.IMAGE_TYPES[$mime];
-    $dest = dirname(__DIR__).'/'.$rel;
-    $dir = dirname($dest);
-    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
-        throw new DomainException('The upload folder is unavailable.');
-    }
-    if (!move_uploaded_file($tmp, $dest)) throw new DomainException('Unable to store uploaded screenshot.');
+    $written[] = persistUpload($tmp, $rel, 'Unable to store uploaded screenshot.');
     return $rel;
 }
 
@@ -80,10 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upload = uploadedAsset('pdf', 'document', 'Brief PDF');
             if ($upload) {
                 [$tmp, $rel] = $upload;
-                $dest = dirname(__DIR__).'/'.$rel;
-                if (!is_dir(dirname($dest))) @mkdir(dirname($dest), 0755, true);
-                if (!move_uploaded_file($tmp, $dest)) throw new DomainException('Unable to save uploaded PDF.');
-                $written[] = $dest;
+                $written[] = persistUpload($tmp, $rel, 'Unable to save uploaded PDF.');
                 $pdfVal = $rel;
             } else {
                 $pdfVal = normalizeAssetInput(input('pdf'), 'document', 'Brief PDF');
@@ -141,10 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upload = uploadedAsset('image_path', 'image', 'Primary screenshot');
             if ($upload) {
                 [$tmp, $rel] = $upload;
-                $dest = dirname(__DIR__).'/'.$rel;
-                if (!is_dir(dirname($dest))) @mkdir(dirname($dest), 0755, true);
-                if (!move_uploaded_file($tmp, $dest)) throw new DomainException('Unable to save primary screenshot.');
-                $written[] = $dest;
+                $written[] = persistUpload($tmp, $rel, 'Unable to save primary screenshot.');
                 $primaryImg = $rel;
             } else {
                 $primaryImg = normalizeAssetInput(input('image_path'), 'image', 'Primary screenshot');
@@ -160,9 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $maxExtra = max(count($extraLabels), count($extraPaths), count($_FILES['extra_file']['name'] ?? []));
             for ($i = 0; $i < $maxExtra; $i++) {
                 $lbl = is_string($extraLabels[$i] ?? null) ? trim($extraLabels[$i]) : '';
-                $uploadedRel = storeSingleExtraImage($i);
+                $uploadedRel = storeSingleExtraImage($i, $written);
                 if ($uploadedRel !== null) {
-                    $written[] = dirname(__DIR__).'/'.$uploadedRel;
                     $src = $uploadedRel;
                 } else {
                     $src = normalizeAssetInput((string)($extraPaths[$i] ?? ''), 'image', 'Additional screenshot '.($i + 1));
@@ -196,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('manage_itec311.php?entry='.$eId);
         }
     } catch (DomainException|PDOException $error) {
-        foreach ($written as $path) @unlink($path);
+        rollbackStoredUploads($written);
         if ($error instanceof PDOException) error_log($error->getMessage());
         $msg = $error instanceof DomainException
             ? $error->getMessage()

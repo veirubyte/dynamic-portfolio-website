@@ -76,13 +76,7 @@ try {
         }
     }
     foreach ($pending as [$temporary,$relative]) {
-        $path = dirname(__DIR__).'/'.$relative;
-        $directory = dirname($path);
-        if (!is_dir($directory) && !@mkdir($directory,0755,true) && !is_dir($directory)) {
-            throw new DomainException('The upload folder is unavailable.');
-        }
-        if (!move_uploaded_file($temporary,$path)) throw new DomainException('Unable to store your upload.');
-        $written[] = $path;
+        $written[] = persistUpload($temporary,$relative);
     }
     $columns = array_keys($values);
     if ($id) {
@@ -95,7 +89,7 @@ try {
     }
     notice($id?'Changes saved.':'Added to the portfolio.');
 } catch (DomainException|PDOException $error) {
-    foreach ($written as $path) @unlink($path);
+    rollbackStoredUploads($written);
     if ($error instanceof PDOException) error_log($error->getMessage());
     $_SESSION['old'][$key.'-'.$id] = $previous;
     $message = $error instanceof DomainException ? $error->getMessage() : 'Unable to save. Review the form and try again.';

@@ -1,0 +1,12 @@
+.git
+work
+outputs/preview
+outputs/portfolio-preview.html
+outputs/*.sql
+outputs/*.cmd
+outputs/launch.php
+outputs/*.txt
+outputs/*.md
+outputs/*.zip
+*.cmd
+*.md
